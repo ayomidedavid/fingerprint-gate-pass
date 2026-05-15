@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="max-width:420px;margin:0 auto;background:#fff;padding:25px;border-radius:8px;">
+  <h2 style="color:#0b3c5d;text-align:center">Admin Login</h2>
+  <form method="POST">
+    <input type="text" name="username" placeholder="Admin Username" required>
+    <input type="password" name="password" placeholder="Admin Password" required>
+    <button type="submit">Login</button>
+  </form>
+</div>
+{% endblock %}

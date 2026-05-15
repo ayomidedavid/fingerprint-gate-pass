@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 style="text-align:center; color:#0b3c5d">Student Verification</h2>
+<form id="verify-form" method="POST">
+  <input type="text" name="matric_number" placeholder="Enter Matriculation Number" required>
+  <input type="hidden" name="fingerprint_template" id="fingerprint_template">
+  <div style="display:flex; gap:12px; margin-top:10px;">
+    <button type="button" id="capture-btn">Capture Fingerprint</button>
+    <button type="submit">Verify Fingerprint</button>
+  </div>
+  <div id="capture-preview" style="margin-top:16px; padding:16px; background:#fff; border:1px solid #ccc; border-radius:10px;">
+    <strong>Fingerprint Capture:</strong>
+    <canvas id="fingerprint-canvas" width="300" height="250" style="display:none; margin:10px 0; border:1px solid #ddd; border-radius:5px; background:#f9f9f9;"></canvas>
+    <img id="capture-image" style="display:none; margin:10px 0; max-width:100%; border:1px solid #ddd; border-radius:5px; background:#f9f9f9;" />
+    <div id="capture-text">No fingerprint captured yet. Place your finger on the scanner.</div>
+    <div id="agent-status" style="margin-top:8px; font-size:.95rem; color:#555;">Checking fingerprint scanner...</div>
+  </div>
+</form>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Full Name</th>
+      <th>Matric No</th>
+      <th>Status</th>
+      <th>Departure Time</th>
+      <th>Departure Date</th>
+      <th>Email Sent</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in logs %}
+    <tr>
+      <td>{{ row.log_id }}</td>
+      <td>{{ row.full_name }}</td>
+      <td>{{ row.matric_number }}</td>
+      <td>{{ row.verification_status }}</td>
+      <td>{{ row.departure_time }}</td>
+      <td>{{ row.departure_date }}</td>
+      <td>
+        {% if row.email_sent %}
+          <span style="color: green;">✓</span>
+        {% else %}
+          <span style="color: red;">✗</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script src="{{ url_for('static', filename='fingerprint-visualizer.js') }}"></script>
+<script src="{{ url_for('static', filename='main.js') }}"></script>
+{% endblock %}

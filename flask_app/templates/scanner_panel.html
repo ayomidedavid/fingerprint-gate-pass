@@ -1,0 +1,257 @@
+<!-- Scanner Control Panel -->
+<!-- Include this in the admin dashboard to control the fingerprint scanner -->
+
+<div class="scanner-control-panel" style="margin-top: 30px;">
+    <h3 class="panel-title">Fingerprint Scanner Control</h3>
+    
+    <div class="scanner-status" id="scannerStatus">
+        <p>Checking scanner status...</p>
+    </div>
+    
+    <div class="scanner-actions" style="margin-top: 20px;">
+        <button class="btn btn-primary" onclick="initializeScanner()">Initialize Scanner</button>
+        <button class="btn btn-primary" onclick="enumerateScanners()">Enumerate Devices</button>
+        <button class="btn btn-success" onclick="openScanner()">Open Scanner</button>
+        <button class="btn btn-warning" onclick="closeScanner()">Close Scanner</button>
+        <button class="btn btn-danger" onclick="cleanupScanner()">Cleanup</button>
+    </div>
+    
+    <div id="scannerOutput" style="margin-top: 20px; padding: 10px; background-color: #f5f5f5; border-radius: 5px; max-height: 300px; overflow-y: auto;">
+        <p style="color: #999;">Output will appear here...</p>
+    </div>
+</div>
+
+<style>
+.scanner-control-panel {
+    border: 1px solid #ddd;
+    padding: 20px;
+    border-radius: 5px;
+    background-color: #fafafa;
+}
+
+.panel-title {
+    color: #333;
+    border-bottom: 2px solid #007bff;
+    padding-bottom: 10px;
+}
+
+.scanner-status {
+    padding: 10px;
+    background-color: white;
+    border-radius: 3px;
+    border-left: 4px solid #007bff;
+}
+
+.scanner-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+}
+
+.btn-success {
+    background-color: #28a745;
+    color: white;
+}
+
+.btn-success:hover {
+    background-color: #218838;
+}
+
+.btn-warning {
+    background-color: #ffc107;
+    color: black;
+}
+
+.btn-warning:hover {
+    background-color: #e0a800;
+}
+
+.btn-danger {
+    background-color: #dc3545;
+    color: white;
+}
+
+.btn-danger:hover {
+    background-color: #c82333;
+}
+
+#scannerOutput {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: #333;
+}
+
+.output-line {
+    margin: 5px 0;
+    padding: 3px 5px;
+    border-radius: 2px;
+}
+
+.output-success {
+    color: #28a745;
+    background-color: #d4edda;
+    border-left: 3px solid #28a745;
+}
+
+.output-error {
+    color: #dc3545;
+    background-color: #f8d7da;
+    border-left: 3px solid #dc3545;
+}
+
+.output-info {
+    color: #0c5460;
+    background-color: #d1ecf1;
+    border-left: 3px solid #17a2b8;
+}
+</style>
+
+<script>
+const API_BASE = '/api/scanner';
+
+function addOutput(message, type = 'info') {
+    const output = document.getElementById('scannerOutput');
+    const line = document.createElement('div');
+    line.className = `output-line output-${type}`;
+    line.textContent = message;
+    output.appendChild(line);
+    output.scrollTop = output.scrollHeight;
+}
+
+function clearOutput() {
+    const output = document.getElementById('scannerOutput');
+    output.innerHTML = '<p style="color: #999;">Output will appear here...</p>';
+}
+
+async function apiCall(endpoint, method = 'GET', data = null) {
+    try {
+        const options = {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        };
+        
+        if (data) {
+            options.body = JSON.stringify(data);
+        }
+        
+        const response = await fetch(API_BASE + endpoint, options);
+        const json = await response.json();
+        
+        if (response.ok) {
+            addOutput(`✓ ${endpoint} - Success`, 'success');
+            return json;
+        } else {
+            addOutput(`✗ ${endpoint} - Error: ${json.error || 'Unknown error'}`, 'error');
+            return null;
+        }
+    } catch (error) {
+        addOutput(`✗ Request failed: ${error.message}`, 'error');
+        return null;
+    }
+}
+
+async function getScannerStatus() {
+    clearOutput();
+    addOutput('Fetching scanner status...', 'info');
+    
+    const result = await apiCall('/status');
+    if (result) {
+        const status = result.status;
+        const statusDiv = document.getElementById('scannerStatus');
+        
+        let html = `<p><strong>Status:</strong> ${status}</p>`;
+        html += `<p><strong>Initialized:</strong> ${result.initialized ? 'Yes' : 'No'}</p>`;
+        html += `<p><strong>Scanners Found:</strong> ${result.scanners_found}</p>`;
+        
+        if (result.available_scanners && result.available_scanners.length > 0) {
+            html += '<p><strong>Available Devices:</strong></p><ul>';
+            result.available_scanners.forEach((scanner, idx) => {
+                html += `<li>[${idx}] ${scanner.device_id} - ${scanner.type}</li>`;
+            });
+            html += '</ul>';
+        }
+        
+        statusDiv.innerHTML = html;
+    }
+}
+
+async function initializeScanner() {
+    clearOutput();
+    addOutput('Initializing scanner...', 'info');
+    await apiCall('/initialize', 'POST');
+    getScannerStatus();
+}
+
+async function enumerateScanners() {
+    clearOutput();
+    addOutput('Enumerating scanners...', 'info');
+    
+    const result = await apiCall('/enumerate');
+    if (result) {
+        addOutput(`Found ${result.count} scanner(s)`, 'info');
+        if (result.scanners) {
+            result.scanners.forEach((scanner, idx) => {
+                addOutput(`[${idx}] ${scanner.device_id} - ${scanner.type}`, 'info');
+            });
+        }
+    }
+}
+
+async function openScanner() {
+    clearOutput();
+    addOutput('Opening first available scanner...', 'info');
+    
+    const result = await apiCall('/open', 'POST', { device_index: 0 });
+    if (result) {
+        addOutput(result.message, 'success');
+    }
+}
+
+async function closeScanner() {
+    clearOutput();
+    addOutput('Closing scanner...', 'info');
+    
+    const result = await apiCall('/close', 'POST');
+    if (result) {
+        addOutput(result.message, 'success');
+    }
+}
+
+async function cleanupScanner() {
+    clearOutput();
+    addOutput('Cleaning up scanner resources...', 'info');
+    
+    const result = await apiCall('/cleanup', 'POST');
+    if (result) {
+        addOutput(result.message, 'success');
+    }
+}
+
+// Load status on page load
+document.addEventListener('DOMContentLoaded', function() {
+    getScannerStatus();
+});
+
+// Refresh status every 10 seconds
+setInterval(getScannerStatus, 10000);
+</script>

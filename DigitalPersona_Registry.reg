@@ -1,0 +1,25 @@
+Windows Registry Editor Version 5.00
+
+; DigitalPersona SDK Registry Entries
+; Import this file to register the DigitalPersona SDK
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\DigitalPersona]
+"InstallDir"="C:\\wamp64\\www\\fingerprint_gate_pass"
+"Version"="1.0"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\DigitalPersona\Devices]
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\DigitalPersona\Devices\USB]
+"Description"="DigitalPersona USB Device"
+"Driver"="dpK00701.sys"
+
+; 32-bit registry (WOW6432Node)
+[HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\DigitalPersona]
+"InstallDir"="C:\\wamp64\\www\\fingerprint_gate_pass"
+"Version"="1.0"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\DigitalPersona\Devices]
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\DigitalPersona\Devices\USB]
+"Description"="DigitalPersona USB Device"
+"Driver"="dpK00701.sys"

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 style="text-align:center; color:#0b3c5d">Admin Dashboard</h2>
+<div style="display:flex;gap:20px;justify-content:center;margin-top:20px;">
+  <div style="background:#fff;padding:20px;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,0.08);cursor:pointer;" onclick="location.href='/register'">
+    <h3 style="color:#0b3c5d">Student Enrollment</h3>
+    <p>Register student & capture fingerprint</p>
+  </div>
+  <div style="background:#fff;padding:20px;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,0.08);cursor:pointer;" onclick="location.href='/verify'">
+    <h3 style="color:#2e7d32">Student Verification</h3>
+    <p>Verify fingerprint & send email</p>
+  </div>
+</div>
+<div style="display:flex;gap:12px;justify-content:center;margin-top:24px;">
+  <a href="/admin/clear_last"><button style="background:#f57c00;color:#fff;border:none;padding:10px 14px;border-radius:6px;">Clear Last Entry</button></a>
+  <a href="/admin/clear_all"><button style="background:#b00020;color:#fff;border:none;padding:10px 14px;border-radius:6px;">Clear All Entries</button></a>
+  <a href="/admin/logout"><button style="background:#0b3c5d;color:#fff;border:none;padding:10px 14px;border-radius:6px;">Logout</button></a>
+</div>
+
+<!-- Scanner Control Panel -->
+{% include 'scanner_panel.html' %}
+{% endblock %}

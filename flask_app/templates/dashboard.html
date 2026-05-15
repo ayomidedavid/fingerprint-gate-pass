@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 style="text-align:center; color:#0b3c5d">Admin Dashboard</h2>
+<div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:20px;">
+  <div style="background:#fff; padding:20px; border-radius:10px; box-shadow:0 8px 20px rgba(0,0,0,0.08); flex:1; min-width:180px; text-align:center;">
+    <h3>Total Students</h3>
+    <p style="font-size:28px; margin:0;">{{ total_students }}</p>
+  </div>
+  <div style="background:#fff; padding:20px; border-radius:10px; box-shadow:0 8px 20px rgba(0,0,0,0.08); flex:1; min-width:180px; text-align:center;">
+    <h3>Total Verification Logs</h3>
+    <p style="font-size:28px; margin:0;">{{ total_logs }}</p>
+  </div>
+</div>
+<div style="background:#fff; padding:20px; border-radius:10px; box-shadow:0 8px 20px rgba(0,0,0,0.08);">
+  <h3>Recent Verification Logs</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Matric No</th>
+        <th>Status</th>
+        <th>Time</th>
+        <th>Date</th>
+        <th>Email Sent</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in logs %}
+      <tr>
+        <td>{{ row.log_id }}</td>
+        <td>{{ row.full_name }}</td>
+        <td>{{ row.matric_number }}</td>
+        <td>{{ row.verification_status }}</td>
+        <td>{{ row.departure_time }}</td>
+        <td>{{ row.departure_date }}</td>
+        <td>
+          {% if row.email_sent %}
+            <span style="color: green;">✓</span>
+          {% else %}
+            <span style="color: red;">✗</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Scanner Control Panel -->
+{% include 'scanner_panel.html' %}
+{% endblock %}
